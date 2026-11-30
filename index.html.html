@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기상청 단기예보 | 대한민국 도시별 날씨</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  />
+  <style>
+:root {
+  --bg-gradient: linear-gradient(135deg, #1b4d89 0%, #3b7dd8 50%, #6bb6ff 100%);
+  --glass-bg: rgba(255, 255, 255, 0.14);
+  --glass-bg-hover: rgba(255, 255, 255, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --accent: #ffd166;
+  --danger-bg: rgba(239, 68, 68, 0.25);
+  --danger-border: rgba(252, 165, 165, 0.45);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 12px 36px rgba(10, 22, 48, 0.22);
+}
+
+body.theme-clear-day {
+  --bg-gradient: linear-gradient(135deg, #17468a 0%, #2d73d2 55%, #63b3f7 100%);
+}
+
+body.theme-clear-night {
+  --bg-gradient: linear-gradient(135deg, #0b132b 0%, #1c2541 55%, #2f3e66 100%);
+}
+
+body.theme-cloudy {
+  --bg-gradient: linear-gradient(135deg, #334155 0%, #475569 55%, #64748b 100%);
+}
+
+body.theme-rain {
+  --bg-gradient: linear-gradient(135deg, #162238 0%, #253b59 55%, #37577d 100%);
+}
+
+body.theme-snow {
+  --bg-gradient: linear-gradient(135deg, #3d5a80 0%, #6b8cae 55%, #98b4d4 100%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.5;
+  transition: background 0.6s ease;
+}
+
+.app-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100vh;
+}
+
+/* Glass Panel */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--glass-border);
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.brand-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.brand h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn:hover {
+  background: var(--glass-bg-hover);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: #ffffff;
+  color: #17468a;
+  border-color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 9px;
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-icon:hover {
+  background: var(--glass-bg-hover);
+}
+
+.btn-icon.active {
+  color: var(--accent);
+}
+
+.btn-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.btn-icon.active svg {
+  fill: var(--accent);
+}
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  flex: 1;
+  align-items: start;
+}
+
+/* Sidebar */
+.sidebar {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 110px);
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 12px 10px 38px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.16);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-box input:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.region-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.region-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.region-chip:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+}
+
+.region-chip.active {
+  background: #ffffff;
+  color: #17468a;
+  border-color: #ffffff;
+}
+
+.city-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.city-section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.city-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.empty-city-state {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+#btn-online-geocode {
+  width: 100%;
+  justify-content: center;
+}
+
+.city-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.city-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.city-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.city-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.city-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.city-item.active {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.city-item-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.city-item-name {
+  font-weight: 600;
+  font-size: 0.96rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.city-item-region {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.city-item-grid {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.16);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.fav-star {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+/* Weather Content */
+.weather-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  flex-wrap: wrap;
+}
+
+.status-banner.info {
+  background: rgba(59, 130, 246, 0.26);
+  border-color: rgba(147, 197, 253, 0.5);
+}
+
+.status-text strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.status-text p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.status-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.loading-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 0.88rem;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Hero Card */
+.hero-card {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.city-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.updated-time {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.temp-cluster {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-weather-icon {
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+}
+
+.hero-weather-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+}
+
+.temp-value-wrap {
+  display: flex;
+  align-items: flex-start;
+}
+
+.temp-value {
+  font-size: 4.1rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.temp-unit {
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-top: 6px;
+  margin-left: 2px;
+  color: var(--text-secondary);
+}
+
+.condition-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.condition-text {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.minmax-text {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.pop-badge {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.metric-item {
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Forecast Cards */
+.forecast-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.card-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.hourly-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.hourly-list::-webkit-scrollbar {
+  height: 6px;
+}
+
+.hourly-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.hourly-item {
+  min-width: 84px;
+  flex: 0 0 auto;
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.hourly-time {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.hourly-day {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.hourly-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.hourly-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hourly-temp {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hourly-pop {
+  font-size: 0.74rem;
+  color: #bae6fd;
+}
+
+/* Daily 10-Day List */
+.daily-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-row {
+  display: grid;
+  grid-template-columns: 96px 40px 1fr 56px 140px;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+}
+
+.daily-date {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.daily-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.daily-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.daily-cond {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.daily-pop {
+  font-size: 0.78rem;
+  color: #bae6fd;
+  text-align: right;
+}
+
+.daily-temp-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.temp-min {
+  color: #bae6fd;
+  width: 32px;
+  text-align: right;
+}
+
+.temp-max {
+  color: #fde68a;
+  width: 32px;
+}
+
+.temp-bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+  overflow: hidden;
+}
+
+.temp-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7dd3fc, #fde68a);
+}
+
+@media (max-width: 680px) {
+  .daily-row {
+    grid-template-columns: 82px 32px 1fr 48px;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .daily-temp-range {
+    grid-column: 1 / -1;
+    padding-top: 4px;
+  }
+}
+
+/* Footer */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding-top: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mode-badge {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 30, 0.58);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: rgba(25, 38, 66, 0.92);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-body label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.modal-body input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  font-family: monospace;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.help-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: 290px;
+  }
+
+  .city-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .condition-cluster {
+    align-items: flex-start;
+  }
+
+  .temp-value {
+    font-size: 3.3rem;
+  }
+}
+
+  </style>
+</head>
+<body class="theme-clear-day">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </div>
+        <div>
+          <h1>기상청 단기예보 날씨</h1>
+          <p class="subtitle">공공데이터포털 VilageFcstInfoService_2.0</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-locate" class="btn btn-glass" type="button" title="현재 위치 날씨 조회">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+          <span>현재 위치</span>
+        </button>
+        <button id="btn-refresh" class="btn btn-glass" type="button" title="새로고침">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>새로고침</span>
+        </button>
+        <button id="btn-settings" class="btn btn-glass" type="button" title="API 키 설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+          <span>설정</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left Sidebar: City Search & List -->
+      <aside class="sidebar glass-panel">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="city-search"
+            type="search"
+            placeholder="도시/지역 검색 (예: 안양, 성남, 제주...)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div id="region-filters" class="region-filters" role="tablist" aria-label="권역 필터">
+          <button class="region-chip active" data-region="all" type="button">전체</button>
+          <button class="region-chip" data-region="수도권" type="button">수도권</button>
+          <button class="region-chip" data-region="강원" type="button">강원</button>
+          <button class="region-chip" data-region="충청" type="button">충청</button>
+          <button class="region-chip" data-region="전라" type="button">전라</button>
+          <button class="region-chip" data-region="경상" type="button">경상</button>
+          <button class="region-chip" data-region="제주" type="button">제주</button>
+        </div>
+
+        <div class="city-section-header">
+          <span class="city-section-label">도시 목록</span>
+          <span id="city-count" class="city-count">0개</span>
+        </div>
+        <ul id="city-list" class="city-list" role="listbox" aria-label="도시 목록"></ul>
+        <button id="btn-online-geocode" class="btn btn-glass btn-sm hidden" type="button">
+          '<span id="geocode-query-label"></span>' 지명으로 직접 조회
+        </button>
+      </aside>
+
+      <!-- Right Content: Weather Details -->
+      <section class="weather-content">
+        <!-- Status / Error Banner -->
+        <div id="status-banner" class="status-banner hidden" role="status">
+          <div class="status-text">
+            <strong id="status-title">안내</strong>
+            <p id="status-message"></p>
+          </div>
+          <div class="status-actions">
+            <button id="btn-demo-fallback" class="btn btn-sm hidden" type="button">데모 데이터 보기</button>
+            <button id="btn-retry" class="btn btn-sm" type="button">다시 시도</button>
+          </div>
+        </div>
+
+        <!-- Loading Skeleton / Overlay -->
+        <div id="loading-indicator" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>기상청 데이터를 불러오는 중입니다...</span>
+        </div>
+
+        <!-- Current Weather Hero -->
+        <article class="hero-card glass-panel">
+          <div class="hero-top">
+            <div>
+              <div class="location-badge">
+                <span id="current-region">대한민국</span>
+                <span class="dot">•</span>
+                <span id="current-grid">격자 (60, 127)</span>
+              </div>
+              <h2 id="current-city" class="city-title">서울</h2>
+              <p id="current-updated" class="updated-time">기준시각 확인 중...</p>
+            </div>
+            <button id="btn-favorite" class="btn-icon" type="button" title="즐겨찾기 토글" aria-label="즐겨찾기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="hero-main">
+            <div class="temp-cluster">
+              <div id="hero-icon" class="hero-weather-icon" aria-hidden="true"></div>
+              <div class="temp-value-wrap">
+                <span id="current-temp" class="temp-value">--</span>
+                <span class="temp-unit">°C</span>
+              </div>
+            </div>
+
+            <div class="condition-cluster">
+              <div id="current-condition" class="condition-text">--</div>
+              <div id="current-minmax" class="minmax-text">최고 --° / 최저 --°</div>
+              <div id="current-pop" class="pop-badge">강수확률 --%</div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">습도</span>
+              <span id="metric-humidity" class="metric-value">--%</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">바람</span>
+              <span id="metric-wind" class="metric-value">-- m/s</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">1시간 강수량</span>
+              <span id="metric-rain" class="metric-value">-- mm</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">하늘상태</span>
+              <span id="metric-sky" class="metric-value">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Hourly Forecast -->
+        <article class="forecast-card glass-panel">
+          <div class="card-header">
+            <h3>시간별 예보</h3>
+            <span id="hourly-meta" class="card-meta">단기예보 기준</span>
+          </div>
+          <div id="hourly-list" class="hourly-list"></div>
+        </article>
+
+        <!-- 10-Day Forecast -->
+        <article class="forecast-card glass-panel">
+          <div class="card-header">
+            <h3>10일 예보</h3>
+            <span id="daily-meta" class="card-meta">단기예보(1~3일) + 중기예보(4~10일)</span>
+          </div>
+          <div id="daily-note" class="daily-note hidden"></div>
+          <div id="daily-list" class="daily-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>데이터 제공: 기상청 단기예보 조회서비스 (apis.data.go.kr)</span>
+      <span id="mode-badge" class="mode-badge">실시간 API</span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">기상청 API 설정</h3>
+        <button id="btn-close-modal" class="btn-icon" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="api-key-input">단기예보 서비스 키 (VilageFcstInfoService_2.0)</label>
+        <input
+          id="api-key-input"
+          type="text"
+          placeholder="단기예보 API 인증키를 입력하세요"
+          spellcheck="false"
+        />
+        <label for="mid-api-key-input">중기예보 서비스 키 (MidFcstInfoService)</label>
+        <input
+          id="mid-api-key-input"
+          type="text"
+          placeholder="중기예보 API 인증키를 입력하세요"
+          spellcheck="false"
+        />
+        <p class="help-text">
+          입력한 키는 브라우저의 <code>localStorage</code>에 저장됩니다. 기본값으로 제공된 키가 설정되어 있습니다.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-reset-key" class="btn btn-glass" type="button">기본 키로 복원</button>
+        <button id="btn-save-key" class="btn btn-primary" type="button">저장 및 조회</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+const DEFAULT_API_KEY =
+  "606743cb5d1095fe216e2f161c67d7377da92527fc7e9b3bde83e802cc3c8b84";
+
+const DEFAULT_MID_API_KEY =
+  "606743cb5d1095fe216e2f161c67d7377da92527fc7e9b3bde83e802cc3c8b84";
+
+const KMA_BASE_URL =
+  "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0";
+
+const MID_BASE_URL =
+  "https://apis.data.go.kr/1360000/MidFcstInfoService";
+
+const STORAGE_KEYS = {
+  API_KEY: "kma_weather_api_key",
+  MID_API_KEY: "kma_weather_mid_api_key",
+  FAVORITES: "kma_weather_favorites",
+  LAST_CITY: "kma_weather_last_city",
+};
+
+const RAW_CITIES = [
+  // 특별시·광역시·특별자치시
+  { id: "seoul", name: "서울", region: "서울특별시", group: "수도권", nx: 60, ny: 127, lat: 37.5665, lon: 126.978 },
+  { id: "busan", name: "부산", region: "부산광역시", group: "경상", nx: 98, ny: 76, lat: 35.1796, lon: 129.0756 },
+  { id: "incheon", name: "인천", region: "인천광역시", group: "수도권", nx: 55, ny: 124, lat: 37.4563, lon: 126.7052 },
+  { id: "daegu", name: "대구", region: "대구광역시", group: "경상", nx: 89, ny: 90, lat: 35.8714, lon: 128.6014 },
+  { id: "daejeon", name: "대전", region: "대전광역시", group: "충청", nx: 67, ny: 100, lat: 36.3504, lon: 127.3845 },
+  { id: "gwangju", name: "광주", region: "광주광역시", group: "전라", nx: 58, ny: 74, lat: 35.1595, lon: 126.8526 },
+  { id: "ulsan", name: "울산", region: "울산광역시", group: "경상", nx: 102, ny: 84, lat: 35.5384, lon: 129.3114 },
+  { id: "sejong", name: "세종", region: "세종특별자치시", group: "충청", nx: 66, ny: 103, lat: 36.4801, lon: 127.289 },
+
+  // 경기도 (수도권)
+  { id: "suwon", name: "수원", region: "경기도", group: "수도권", nx: 60, ny: 121, lat: 37.2636, lon: 127.0286 },
+  { id: "anyang", name: "안양", region: "경기도", group: "수도권", lat: 37.3943, lon: 126.9568 },
+  { id: "seongnam", name: "성남", region: "경기도", group: "수도권", lat: 37.4201, lon: 127.1262 },
+  { id: "yongin", name: "용인", region: "경기도", group: "수도권", lat: 37.2411, lon: 127.1776 },
+  { id: "goyang", name: "고양", region: "경기도", group: "수도권", lat: 37.6584, lon: 126.832 },
+  { id: "bucheon", name: "부천", region: "경기도", group: "수도권", lat: 37.5034, lon: 126.766 },
+  { id: "ansan", name: "안산", region: "경기도", group: "수도권", lat: 37.3219, lon: 126.8309 },
+  { id: "pyeongtaek", name: "평택", region: "경기도", group: "수도권", lat: 36.9921, lon: 127.1129 },
+  { id: "hwaseong", name: "화성", region: "경기도", group: "수도권", lat: 37.1995, lon: 126.8312 },
+  { id: "uijeongbu", name: "의정부", region: "경기도", group: "수도권", lat: 37.7381, lon: 127.0337 },
+  { id: "namyangju", name: "남양주", region: "경기도", group: "수도권", lat: 37.636, lon: 127.2165 },
+  { id: "siheung", name: "시흥", region: "경기도", group: "수도권", lat: 37.38, lon: 126.803 },
+  { id: "paju", name: "파주", region: "경기도", group: "수도권", lat: 37.7599, lon: 126.7802 },
+  { id: "gimpo", name: "김포", region: "경기도", group: "수도권", lat: 37.6152, lon: 126.7156 },
+  { id: "gwangmyeong", name: "광명", region: "경기도", group: "수도권", lat: 37.4786, lon: 126.8643 },
+  { id: "gunpo", name: "군포", region: "경기도", group: "수도권", lat: 37.3617, lon: 126.9352 },
+  { id: "uiwang", name: "의왕", region: "경기도", group: "수도권", lat: 37.3449, lon: 126.9683 },
+  { id: "gwacheon", name: "과천", region: "경기도", group: "수도권", lat: 37.4292, lon: 126.9876 },
+  { id: "hanam", name: "하남", region: "경기도", group: "수도권", lat: 37.5393, lon: 127.2149 },
+  { id: "guri", name: "구리", region: "경기도", group: "수도권", lat: 37.5943, lon: 127.1296 },
+  { id: "osan", name: "오산", region: "경기도", group: "수도권", lat: 37.1499, lon: 127.0772 },
+  { id: "icheon", name: "이천", region: "경기도", group: "수도권", lat: 37.2723, lon: 127.435 },
+  { id: "anseong", name: "안성", region: "경기도", group: "수도권", lat: 37.008, lon: 127.2798 },
+  { id: "yangju", name: "양주", region: "경기도", group: "수도권", lat: 37.7853, lon: 127.0458 },
+  { id: "pocheon", name: "포천", region: "경기도", group: "수도권", lat: 37.8949, lon: 127.2003 },
+  { id: "yeoju", name: "여주", region: "경기도", group: "수도권", lat: 37.2983, lon: 127.6374 },
+  { id: "dongducheon", name: "동두천", region: "경기도", group: "수도권", lat: 37.9035, lon: 127.0605 },
+  { id: "yangpyeong", name: "양평", region: "경기도", group: "수도권", lat: 37.4912, lon: 127.4876 },
+  { id: "gapyeong", name: "가평", region: "경기도", group: "수도권", lat: 37.8315, lon: 127.5095 },
+  { id: "yeoncheon", name: "연천", region: "경기도", group: "수도권", lat: 38.0965, lon: 127.0748 },
+  { id: "ganghwa", name: "강화", region: "인천광역시", group: "수도권", lat: 37.7469, lon: 126.4877 },
+
+  // 강원특별자치도
+  { id: "chuncheon", name: "춘천", region: "강원특별자치도", group: "강원", nx: 73, ny: 134, lat: 37.8813, lon: 127.7298 },
+  { id: "wonju", name: "원주", region: "강원특별자치도", group: "강원", lat: 37.3422, lon: 127.9202 },
+  { id: "gangneung", name: "강릉", region: "강원특별자치도", group: "강원", nx: 92, ny: 131, lat: 37.7519, lon: 128.8761 },
+  { id: "donghae", name: "동해", region: "강원특별자치도", group: "강원", lat: 37.5247, lon: 129.1143 },
+  { id: "taebaek", name: "태백", region: "강원특별자치도", group: "강원", lat: 37.1641, lon: 128.9856 },
+  { id: "sokcho", name: "속초", region: "강원특별자치도", group: "강원", nx: 87, ny: 141, lat: 38.207, lon: 128.5918 },
+  { id: "samcheok", name: "삼척", region: "강원특별자치도", group: "강원", lat: 37.4499, lon: 129.1653 },
+  { id: "hongcheon", name: "홍천", region: "강원특별자치도", group: "강원", lat: 37.6972, lon: 127.8887 },
+  { id: "pyeongchang", name: "평창", region: "강원특별자치도", group: "강원", lat: 37.3705, lon: 128.3902 },
+  { id: "jeongseon", name: "정선", region: "강원특별자치도", group: "강원", lat: 37.3806, lon: 128.6609 },
+  { id: "cheorwon", name: "철원", region: "강원특별자치도", group: "강원", lat: 38.1467, lon: 127.3133 },
+  { id: "inje", name: "인제", region: "강원특별자치도", group: "강원", lat: 38.0697, lon: 128.1704 },
+  { id: "yangyang", name: "양양", region: "강원특별자치도", group: "강원", lat: 38.0754, lon: 128.619 },
+
+  // 충청북도·충청남도
+  { id: "cheongju", name: "청주", region: "충청북도", group: "충청", nx: 69, ny: 106, lat: 36.6424, lon: 127.489 },
+  { id: "chungju", name: "충주", region: "충청북도", group: "충청", lat: 36.991, lon: 127.9259 },
+  { id: "jecheon", name: "제천", region: "충청북도", group: "충청", lat: 37.1326, lon: 128.191 },
+  { id: "jincheon", name: "진천", region: "충청북도", group: "충청", lat: 36.8553, lon: 127.4355 },
+  { id: "eumseong", name: "음성", region: "충청북도", group: "충청", lat: 36.9403, lon: 127.6905 },
+  { id: "danyang", name: "단양", region: "충청북도", group: "충청", lat: 36.9845, lon: 128.3654 },
+  { id: "cheonan", name: "천안", region: "충청남도", group: "충청", lat: 36.8151, lon: 127.1139 },
+  { id: "asan", name: "아산", region: "충청남도", group: "충청", lat: 36.7898, lon: 127.0018 },
+  { id: "seosan", name: "서산", region: "충청남도", group: "충청", lat: 36.7845, lon: 126.4503 },
+  { id: "dangjin", name: "당진", region: "충청남도", group: "충청", lat: 36.8897, lon: 126.6458 },
+  { id: "gongju", name: "공주", region: "충청남도", group: "충청", lat: 36.4466, lon: 127.119 },
+  { id: "boryeong", name: "보령", region: "충청남도", group: "충청", lat: 36.3334, lon: 126.6129 },
+  { id: "nonsan", name: "논산", region: "충청남도", group: "충청", lat: 36.1872, lon: 127.0987 },
+  { id: "hongseong", name: "홍성", region: "충청남도", group: "충청", lat: 36.6013, lon: 126.6608 },
+  { id: "taean", name: "태안", region: "충청남도", group: "충청", lat: 36.7456, lon: 126.2981 },
+  { id: "buyeo", name: "부여", region: "충청남도", group: "충청", lat: 36.2757, lon: 126.9098 },
+
+  // 전북특별자치도·전라남도
+  { id: "jeonju", name: "전주", region: "전북특별자치도", group: "전라", nx: 63, ny: 89, lat: 35.8242, lon: 127.148 },
+  { id: "gunsan", name: "군산", region: "전북특별자치도", group: "전라", lat: 35.9676, lon: 126.7366 },
+  { id: "iksan", name: "익산", region: "전북특별자치도", group: "전라", lat: 35.9483, lon: 126.9576 },
+  { id: "jeongeup", name: "정읍", region: "전북특별자치도", group: "전라", lat: 35.5699, lon: 126.8559 },
+  { id: "namwon", name: "남원", region: "전북특별자치도", group: "전라", lat: 35.4164, lon: 127.3904 },
+  { id: "gimje", name: "김제", region: "전북특별자치도", group: "전라", lat: 35.8036, lon: 126.8807 },
+  { id: "mokpo", name: "목포", region: "전라남도", group: "전라", lat: 34.8118, lon: 126.3922 },
+  { id: "yeosu", name: "여수", region: "전라남도", group: "전라", nx: 73, ny: 66, lat: 34.7604, lon: 127.6622 },
+  { id: "suncheon", name: "순천", region: "전라남도", group: "전라", lat: 34.9506, lon: 127.4872 },
+  { id: "naju", name: "나주", region: "전라남도", group: "전라", lat: 35.0158, lon: 126.7108 },
+  { id: "gwangyang", name: "광양", region: "전라남도", group: "전라", lat: 34.9407, lon: 127.6959 },
+  { id: "haenam", name: "해남", region: "전라남도", group: "전라", lat: 34.5734, lon: 126.5993 },
+  { id: "wando", name: "완도", region: "전라남도", group: "전라", lat: 34.311, lon: 126.755 },
+
+  // 경상북도·경상남도
+  { id: "pohang", name: "포항", region: "경상북도", group: "경상", nx: 102, ny: 94, lat: 36.019, lon: 129.3435 },
+  { id: "gyeongju", name: "경주", region: "경상북도", group: "경상", lat: 35.8562, lon: 129.2247 },
+  { id: "gimcheon", name: "김천", region: "경상북도", group: "경상", lat: 36.1398, lon: 128.1136 },
+  { id: "andong", name: "안동", region: "경상북도", group: "경상", nx: 91, ny: 106, lat: 36.5684, lon: 128.7294 },
+  { id: "gumi", name: "구미", region: "경상북도", group: "경상", lat: 36.1195, lon: 128.3446 },
+  { id: "yeongju", name: "영주", region: "경상북도", group: "경상", lat: 36.8057, lon: 128.624 },
+  { id: "yeongcheon", name: "영천", region: "경상북도", group: "경상", lat: 35.9733, lon: 128.9386 },
+  { id: "sangju", name: "상주", region: "경상북도", group: "경상", lat: 36.4109, lon: 128.1591 },
+  { id: "mungyeong", name: "문경", region: "경상북도", group: "경상", lat: 36.5865, lon: 128.1868 },
+  { id: "gyeongsan", name: "경산", region: "경상북도", group: "경상", lat: 35.8251, lon: 128.7414 },
+  { id: "uljin", name: "울진", region: "경상북도", group: "경상", lat: 36.9931, lon: 129.4004 },
+  { id: "ulleung", name: "울릉", region: "경상북도", group: "경상", lat: 37.4844, lon: 130.9057 },
+  { id: "changwon", name: "창원", region: "경상남도", group: "경상", nx: 90, ny: 77, lat: 35.228, lon: 128.6811 },
+  { id: "jinju", name: "진주", region: "경상남도", group: "경상", lat: 35.18, lon: 128.1076 },
+  { id: "tongyeong", name: "통영", region: "경상남도", group: "경상", lat: 34.8544, lon: 128.4332 },
+  { id: "sacheon", name: "사천", region: "경상남도", group: "경상", lat: 35.0038, lon: 128.0642 },
+  { id: "gimhae", name: "김해", region: "경상남도", group: "경상", lat: 35.2285, lon: 128.8894 },
+  { id: "miryang", name: "밀양", region: "경상남도", group: "경상", lat: 35.5038, lon: 128.7465 },
+  { id: "geoje", name: "거제", region: "경상남도", group: "경상", lat: 34.8806, lon: 128.6211 },
+  { id: "yangsan", name: "양산", region: "경상남도", group: "경상", lat: 35.335, lon: 129.0372 },
+  { id: "namhae", name: "남해", region: "경상남도", group: "경상", lat: 34.8377, lon: 127.8924 },
+
+  // 제주특별자치도
+  { id: "jeju", name: "제주", region: "제주특별자치도", group: "제주", nx: 52, ny: 38, lat: 33.4996, lon: 126.5312 },
+  { id: "seogwipo", name: "서귀포", region: "제주특별자치도", group: "제주", nx: 52, ny: 33, lat: 33.2541, lon: 126.5601 },
+];
+
+const SKY_MAP = {
+  "1": "맑음",
+  "3": "구름많음",
+  "4": "흐림",
+};
+
+const PTY_MAP = {
+  "0": "없음",
+  "1": "비",
+  "2": "비/눈",
+  "3": "눈",
+  "4": "소나기",
+  "5": "빗방울",
+  "6": "빗방울눈날림",
+  "7": "눈날림",
+};
+
+const WIND_DIRS_16 = [
+  "북", "북북동", "북동", "동북동",
+  "동", "동남동", "남동", "남남동",
+  "남", "남남서", "남서", "서남서",
+  "서", "서북서", "북서", "북북서",
+];
+
+// Application State
+const state = {
+  apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || DEFAULT_API_KEY,
+  midApiKey: localStorage.getItem(STORAGE_KEYS.MID_API_KEY) || DEFAULT_MID_API_KEY,
+  favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVORITES) || '["seoul","busan","jeju"]'),
+  selectedCity: null,
+  selectedRegion: "all",
+  searchQuery: "",
+  isDemo: false,
+};
+
+// DOM Elements
+const el = {
+  citySearch: document.getElementById("city-search"),
+  regionFilters: document.getElementById("region-filters"),
+  cityCount: document.getElementById("city-count"),
+  cityList: document.getElementById("city-list"),
+  btnOnlineGeocode: document.getElementById("btn-online-geocode"),
+  geocodeQueryLabel: document.getElementById("geocode-query-label"),
+  statusBanner: document.getElementById("status-banner"),
+  statusTitle: document.getElementById("status-title"),
+  statusMessage: document.getElementById("status-message"),
+  btnDemoFallback: document.getElementById("btn-demo-fallback"),
+  btnRetry: document.getElementById("btn-retry"),
+  loadingIndicator: document.getElementById("loading-indicator"),
+  currentRegion: document.getElementById("current-region"),
+  currentGrid: document.getElementById("current-grid"),
+  currentCity: document.getElementById("current-city"),
+  currentUpdated: document.getElementById("current-updated"),
+  btnFavorite: document.getElementById("btn-favorite"),
+  heroIcon: document.getElementById("hero-icon"),
+  currentTemp: document.getElementById("current-temp"),
+  currentCondition: document.getElementById("current-condition"),
+  currentMinMax: document.getElementById("current-minmax"),
+  currentPop: document.getElementById("current-pop"),
+  metricHumidity: document.getElementById("metric-humidity"),
+  metricWind: document.getElementById("metric-wind"),
+  metricRain: document.getElementById("metric-rain"),
+  metricSky: document.getElementById("metric-sky"),
+  hourlyMeta: document.getElementById("hourly-meta"),
+  hourlyList: document.getElementById("hourly-list"),
+  dailyMeta: document.getElementById("daily-meta"),
+  dailyNote: document.getElementById("daily-note"),
+  dailyList: document.getElementById("daily-list"),
+  modeBadge: document.getElementById("mode-badge"),
+  btnLocate: document.getElementById("btn-locate"),
+  btnRefresh: document.getElementById("btn-refresh"),
+  btnSettings: document.getElementById("btn-settings"),
+  settingsModal: document.getElementById("settings-modal"),
+  btnCloseModal: document.getElementById("btn-close-modal"),
+  apiKeyInput: document.getElementById("api-key-input"),
+  midApiKeyInput: document.getElementById("mid-api-key-input"),
+  btnResetKey: document.getElementById("btn-reset-key"),
+  btnSaveKey: document.getElementById("btn-save-key"),
+};
+
+// --- KST Date & KMA Base Time Utilities ---
+
+function getKstNow() {
+  const now = new Date();
+  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+  return new Date(utcMs + 9 * 3600000);
+}
+
+function formatDateYYYYMMDD(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}${m}${d}`;
+}
+
+function getUltraSrtNcstBase(kstNow, hourOffset = 0) {
+  const target = new Date(kstNow.getTime());
+  if (target.getMinutes() < 15) {
+    target.setHours(target.getHours() - 1);
+  }
+  if (hourOffset !== 0) {
+    target.setHours(target.getHours() + hourOffset);
+  }
+  return {
+    baseDate: formatDateYYYYMMDD(target),
+    baseTime: `${String(target.getHours()).padStart(2, "0")}00`,
+  };
+}
+
+function getVilageFcstBase(kstNow) {
+  const releaseHours = [2, 5, 8, 11, 14, 17, 20, 23];
+  const totalMin = kstNow.getHours() * 60 + kstNow.getMinutes();
+
+  let chosenHour = null;
+  for (let i = releaseHours.length - 1; i >= 0; i--) {
+    if (totalMin >= releaseHours[i] * 60 + 15) {
+      chosenHour = releaseHours[i];
+      break;
+    }
+  }
+
+  const target = new Date(kstNow.getTime());
+  if (chosenHour === null) {
+    target.setDate(target.getDate() - 1);
+    chosenHour = 23;
+  }
+
+  return {
+    baseDate: formatDateYYYYMMDD(target),
+    baseTime: `${String(chosenHour).padStart(2, "0")}00`,
+  };
+}
+
+// --- KMA Lambert Conformal Conic Projection (Lat/Lon -> nx, ny) ---
+
+function latLonToGrid(lat, lon) {
+  const RE = 6371.00877;
+  const GRID = 5.0;
+  const SLAT1 = 30.0;
+  const SLAT2 = 60.0;
+  const OLON = 126.0;
+  const OLAT = 38.0;
+  const XO = 43;
+  const YO = 136;
+
+  const DEGRAD = Math.PI / 180.0;
+  const re = RE / GRID;
+  const slat1 = SLAT1 * DEGRAD;
+  const slat2 = SLAT2 * DEGRAD;
+  const olon = OLON * DEGRAD;
+  const olat = OLAT * DEGRAD;
+
+  let sn = Math.tan(Math.PI * 0.25 + slat2 * 0.5) / Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+  sn = Math.log(Math.cos(slat1) / Math.cos(slat2)) / Math.log(sn);
+  let sf = Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+  sf = (Math.pow(sf, sn) * Math.cos(slat1)) / sn;
+  let ro = Math.tan(Math.PI * 0.25 + olat * 0.5);
+  ro = (re * sf) / Math.pow(ro, sn);
+
+  let ra = Math.tan(Math.PI * 0.25 + lat * DEGRAD * 0.5);
+  ra = (re * sf) / Math.pow(ra, sn);
+  let theta = lon * DEGRAD - olon;
+  if (theta > Math.PI) theta -= 2.0 * Math.PI;
+  if (theta < -Math.PI) theta += 2.0 * Math.PI;
+  theta *= sn;
+
+  const nx = Math.floor(ra * Math.sin(theta) + XO + 0.5);
+  const ny = Math.floor(ro - ra * Math.cos(theta) + YO + 0.5);
+  return { nx, ny };
+}
+
+// --- Weather Formatting Helpers ---
+
+function degToWindDir(deg) {
+  const num = Number(deg);
+  if (Number.isNaN(num)) return "";
+  const idx = Math.round(num / 22.5) % 16;
+  return `${WIND_DIRS_16[idx]}풍`;
+}
+
+function getConditionLabel(sky, pty) {
+  if (pty && pty !== "0" && PTY_MAP[pty]) {
+    return PTY_MAP[pty];
+  }
+  return SKY_MAP[sky] || "맑음";
+}
+
+function getWeatherIconSvg(sky, pty, hourNum = 12) {
+  const isNight = hourNum < 6 || hourNum >= 19;
+
+  // Snow / Sleet
+  if (pty === "3" || pty === "7") {
+    return `<svg viewBox="0 0 64 64" fill="none">
+      <path d="M18 40h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 18a11 11 0 0 0-2 22Z" fill="#E2E8F0"/>
+      <circle cx="24" cy="48" r="2.5" fill="#FFFFFF"/>
+      <circle cx="33" cy="52" r="2.5" fill="#FFFFFF"/>
+      <circle cx="42" cy="48" r="2.5" fill="#FFFFFF"/>
+    </svg>`;
+  }
+
+  // Rain / Shower / Drizzle
+  if (pty && pty !== "0") {
+    return `<svg viewBox="0 0 64 64" fill="none">
+      <path d="M18 39h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 17a11 11 0 0 0-2 22Z" fill="#CBD5E1"/>
+      <path d="M24 44l-3 8M34 44l-3 8M44 44l-3 8" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  // Overcast
+  if (sky === "4") {
+    return `<svg viewBox="0 0 64 64" fill="none">
+      <path d="M17 44h30a10 10 0 0 0 1-19.9A14 14 0 0 0 21 22a11 11 0 0 0-4 22Z" fill="#CBD5E1"/>
+    </svg>`;
+  }
+
+  // Partly cloudy
+  if (sky === "3") {
+    const sunOrMoon = isNight
+      ? `<path d="M44 14a10 10 0 1 0 10 10 8 8 0 0 1-10-10Z" fill="#FDE68A"/>`
+      : `<circle cx="43" cy="21" r="9" fill="#FBBF24"/>`;
+    return `<svg viewBox="0 0 64 64" fill="none">
+      ${sunOrMoon}
+      <path d="M16 46h28a9 9 0 0 0 1-17.9A13 13 0 0 0 20 26a10 10 0 0 0-4 20Z" fill="#F1F5F9"/>
+    </svg>`;
+  }
+
+  // Clear
+  if (isNight) {
+    return `<svg viewBox="0 0 64 64" fill="none">
+      <path d="M38 14a16 16 0 1 0 14 23.5A13 13 0 0 1 38 14Z" fill="#FDE68A"/>
+      <circle cx="47" cy="18" r="2" fill="#FEF3C7"/>
+    </svg>`;
+  }
+
+  return `<svg viewBox="0 0 64 64" fill="none">
+    <circle cx="32" cy="32" r="13" fill="#FBBF24"/>
+    <path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.2 4.2M44.8 44.8L49 49M49 15l-4.2 4.2M19.2 44.8L15 49" stroke="#FCD34D" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function applyAtmosphereTheme(sky, pty, hourNum) {
+  const body = document.body;
+  body.classList.remove(
+    "theme-clear-day",
+    "theme-clear-night",
+    "theme-cloudy",
+    "theme-rain",
+    "theme-snow"
+  );
+
+  if (pty === "3" || pty === "7") {
+    body.classList.add("theme-snow");
+  } else if (pty && pty !== "0") {
+    body.classList.add("theme-rain");
+  } else if (sky === "3" || sky === "4") {
+    body.classList.add("theme-cloudy");
+  } else if (hourNum < 6 || hourNum >= 19) {
+    body.classList.add("theme-clear-night");
+  } else {
+    body.classList.add("theme-clear-day");
+  }
+}
+
+function formatKoreanDateLabel(yyyymmdd, todayStr) {
+  if (yyyymmdd === todayStr) return "오늘";
+  const y = Number(yyyymmdd.slice(0, 4));
+  const m = Number(yyyymmdd.slice(4, 6)) - 1;
+  const d = Number(yyyymmdd.slice(6, 8));
+  const dt = new Date(y, m, d);
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  return `${m + 1}/${d} (${days[dt.getDay()]})`;
+}
+
+// --- KMA API Fetching ---
+
+async function callKmaEndpoint(operation, params) {
+  const url = new URL(`${KMA_BASE_URL}/${operation}`);
+  url.searchParams.set("serviceKey", state.apiKey);
+  url.searchParams.set("pageNo", "1");
+  url.searchParams.set("dataType", "JSON");
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+
+  const res = await fetch(url.toString());
+  if (!res.ok) {
+    throw new Error(`HTTP 오류 (${res.status})`);
+  }
+
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error("기상청 API가 JSON이 아닌 응답을 반환했습니다. 인증키 형식을 확인하세요.");
+  }
+
+  const header = json?.response?.header;
+  if (!header) {
+    throw new Error("기상청 API 응답 구조가 올바르지 않습니다.");
+  }
+  if (header.resultCode !== "00") {
+    const err = new Error(`[${header.resultCode}] ${header.resultMsg}`);
+    err.resultCode = header.resultCode;
+    throw err;
+  }
+
+  return json.response.body?.items?.item || [];
+}
+
+async function fetchCityWeather(city) {
+  const kstNow = getKstNow();
+  let ncstBase = getUltraSrtNcstBase(kstNow, 0);
+  const fcstBase = getVilageFcstBase(kstNow);
+
+  let ncstItems = [];
+  try {
+    ncstItems = await callKmaEndpoint("getUltraSrtNcst", {
+      numOfRows: 20,
+      base_date: ncstBase.baseDate,
+      base_time: ncstBase.baseTime,
+      nx: city.nx,
+      ny: city.ny,
+    });
+  } catch (err) {
+    if (err.resultCode === "03") {
+      // Fallback 1 hour earlier if latest observation is not yet published
+      ncstBase = getUltraSrtNcstBase(kstNow, -1);
+      ncstItems = await callKmaEndpoint("getUltraSrtNcst", {
+        numOfRows: 20,
+        base_date: ncstBase.baseDate,
+        base_time: ncstBase.baseTime,
+        nx: city.nx,
+        ny: city.ny,
+      });
+    } else {
+      throw err;
+    }
+  }
+
+  const fcstItems = await callKmaEndpoint("getVilageFcst", {
+    numOfRows: 1000,
+    base_date: fcstBase.baseDate,
+    base_time: fcstBase.baseTime,
+    nx: city.nx,
+    ny: city.ny,
+  });
+
+  const parsed = parseKmaData(ncstItems, fcstItems, ncstBase, fcstBase, kstNow);
+
+  try {
+    const midDays = await fetchMidForecast(city, kstNow);
+    const shortDates = new Set(parsed.daily.map((d) => d.date));
+    const extraDays = midDays.filter((d) => !shortDates.has(d.date));
+    parsed.daily = [...parsed.daily, ...extraDays].slice(0, 10);
+    parsed.midAvailable = true;
+  } catch (midErr) {
+    console.warn("MidFcstInfoService fallback:", midErr.message);
+    parsed.midAvailable = false;
+    parsed.midError = midErr.message;
+  }
+
+  return parsed;
+}
+
+function getMidFcstTmFcCandidates(kstNow) {
+  const candidates = [];
+  const totalMin = kstNow.getHours() * 60 + kstNow.getMinutes();
+  const base = new Date(kstNow.getTime());
+
+  if (totalMin >= 18 * 60 + 10) {
+    candidates.push(`${formatDateYYYYMMDD(base)}1800`);
+    candidates.push(`${formatDateYYYYMMDD(base)}0600`);
+    base.setDate(base.getDate() - 1);
+    candidates.push(`${formatDateYYYYMMDD(base)}1800`);
+  } else if (totalMin >= 6 * 60 + 10) {
+    candidates.push(`${formatDateYYYYMMDD(base)}0600`);
+    base.setDate(base.getDate() - 1);
+    candidates.push(`${formatDateYYYYMMDD(base)}1800`);
+    candidates.push(`${formatDateYYYYMMDD(base)}0600`);
+  } else {
+    base.setDate(base.getDate() - 1);
+    candidates.push(`${formatDateYYYYMMDD(base)}1800`);
+    candidates.push(`${formatDateYYYYMMDD(base)}0600`);
+    base.setDate(base.getDate() - 1);
+    candidates.push(`${formatDateYYYYMMDD(base)}1800`);
+  }
+  return candidates;
+}
+
+function getMidRegionCodes(city) {
+  const yeongdongIds = new Set(["gangneung", "donghae", "taebaek", "sokcho", "samcheok", "yangyang"]);
+  let landRegId = "11B00000";
+  if (city.group === "강원") {
+    landRegId = yeongdongIds.has(city.id) ? "11D20000" : "11D10000";
+  } else if (city.region === "충청북도") {
+    landRegId = "11C10000";
+  } else if (city.group === "충청") {
+    landRegId = "11C20000";
+  } else if (city.region === "전북특별자치도") {
+    landRegId = "11F10000";
+  } else if (city.group === "전라") {
+    landRegId = "11F20000";
+  } else if (city.region === "대구광역시" || city.region === "경상북도") {
+    landRegId = "11H10000";
+  } else if (city.group === "경상") {
+    landRegId = "11H20000";
+  } else if (city.group === "제주") {
+    landRegId = "11G00000";
+  }
+
+  const taByCity = {
+    seoul: "11B10101",
+    incheon: "11B20201",
+    ganghwa: "11B20201",
+    paju: "11B20305",
+    uijeongbu: "11B20305",
+    yangju: "11B20305",
+    dongducheon: "11B20305",
+    pocheon: "11B20305",
+    yeoncheon: "11B20305",
+    chuncheon: "11D10301",
+    wonju: "11D10401",
+    gangneung: "11D20501",
+    sokcho: "11D20401",
+    daejeon: "11C20401",
+    sejong: "11C20404",
+    cheongju: "11C10301",
+    chungju: "11C10101",
+    cheonan: "11C20301",
+    seosan: "11C20101",
+    gwangju: "11F20501",
+    jeonju: "11F10201",
+    gunsan: "11F10101",
+    mokpo: "11F20401",
+    yeosu: "11F20402",
+    daegu: "11H10701",
+    andong: "11H10501",
+    pohang: "11H10201",
+    gumi: "11H10602",
+    busan: "11H20201",
+    ulsan: "11H20101",
+    changwon: "11H20301",
+    jinju: "11H20701",
+    jeju: "11G00201",
+    seogwipo: "11G00401",
+  };
+
+  const taByGroup = {
+    수도권: "11B20602",
+    강원: yeongdongIds.has(city.id) ? "11D20501" : "11D10301",
+    충청: city.region === "충청북도" ? "11C10301" : "11C20401",
+    전라: city.region === "전북특별자치도" ? "11F10201" : "11F20501",
+    경상: city.region === "경상북도" ? "11H10701" : "11H20201",
+    제주: "11G00201",
+  };
+
+  const taRegId = taByCity[city.id] || taByGroup[city.group] || "11B10101";
+  return { landRegId, taRegId };
+}
+
+function mapMidTextToSkyPty(wfText = "") {
+  if (wfText.includes("눈")) return { sky: "4", pty: "3" };
+  if (wfText.includes("비/눈") || wfText.includes("진눈깨비")) return { sky: "4", pty: "2" };
+  if (wfText.includes("비") || wfText.includes("소나기")) return { sky: "4", pty: "1" };
+  if (wfText.includes("흐림") || wfText.includes("흐리")) return { sky: "4", pty: "0" };
+  if (wfText.includes("구름많")) return { sky: "3", pty: "0" };
+  return { sky: "1", pty: "0" };
+}
+
+async function callMidEndpoint(operation, params) {
+  const url = new URL(`${MID_BASE_URL}/${operation}`);
+  url.searchParams.set("serviceKey", state.midApiKey);
+  url.searchParams.set("pageNo", "1");
+  url.searchParams.set("numOfRows", "10");
+  url.searchParams.set("dataType", "JSON");
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const header = json?.response?.header;
+  if (!header || header.resultCode !== "00") {
+    throw new Error(header ? `[${header.resultCode}] ${header.resultMsg}` : "중기예보 응답 오류");
+  }
+  return json.response.body?.items?.item?.[0] || null;
+}
+
+async function fetchMidForecast(city, kstNow) {
+  const tmFcCandidates = getMidFcstTmFcCandidates(kstNow);
+  const { landRegId, taRegId } = getMidRegionCodes(city);
+
+  let land = null;
+  let ta = null;
+  let usedTmFc = null;
+  let lastErr = null;
+
+  for (const tmFc of tmFcCandidates) {
+    try {
+      const [landRes, taRes] = await Promise.all([
+        callMidEndpoint("getMidLandFcst", { regId: landRegId, tmFc }),
+        callMidEndpoint("getMidTa", { regId: taRegId, tmFc }),
+      ]);
+      if (landRes && taRes) {
+        land = landRes;
+        ta = taRes;
+        usedTmFc = tmFc;
+        break;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  if (!land || !ta || !usedTmFc) {
+    throw lastErr || new Error("중기예보 데이터 없음");
+  }
+
+  const baseY = Number(usedTmFc.slice(0, 4));
+  const baseM = Number(usedTmFc.slice(4, 6)) - 1;
+  const baseD = Number(usedTmFc.slice(6, 8));
+  const todayStr = formatDateYYYYMMDD(kstNow);
+  const results = [];
+
+  for (let offset = 3; offset <= 10; offset++) {
+    const rawMin = ta[`taMin${offset}`];
+    const rawMax = ta[`taMax${offset}`];
+    if (rawMin === undefined || rawMin === null || rawMin === "" || rawMax === undefined || rawMax === null || rawMax === "") {
+      continue;
+    }
+
+    const dt = new Date(baseY, baseM, baseD + offset);
+    const date = formatDateYYYYMMDD(dt);
+    const wf = offset <= 7 ? land[`wf${offset}Pm`] || land[`wf${offset}Am`] : land[`wf${offset}`];
+    const rnSt =
+      offset <= 7
+        ? Math.max(Number(land[`rnSt${offset}Am`] ?? 0), Number(land[`rnSt${offset}Pm`] ?? 0))
+        : Number(land[`rnSt${offset}`] ?? 0);
+    const { sky, pty } = mapMidTextToSkyPty(wf);
+    results.push({
+      date,
+      label: formatKoreanDateLabel(date, todayStr),
+      minT: Math.round(Number(rawMin)),
+      maxT: Math.round(Number(rawMax)),
+      sky,
+      pty,
+      condText: wf || getConditionLabel(sky, pty),
+      pop: String(rnSt),
+    });
+  }
+  return results;
+}
+
+function parseKmaData(ncstItems, fcstItems, ncstBase, fcstBase, kstNow) {
+  const currentMap = {};
+  ncstItems.forEach((item) => {
+    currentMap[item.category] = item.obsrValue;
+  });
+
+  // Group forecast items by fcstDate + fcstTime
+  const slotMap = new Map();
+  const dailyMinMax = new Map();
+
+  fcstItems.forEach((item) => {
+    const key = `${item.fcstDate}_${item.fcstTime}`;
+    if (!slotMap.has(key)) {
+      slotMap.set(key, {
+        fcstDate: item.fcstDate,
+        fcstTime: item.fcstTime,
+      });
+    }
+    const slot = slotMap.get(key);
+    slot[item.category] = item.fcstValue;
+
+    if (!dailyMinMax.has(item.fcstDate)) {
+      dailyMinMax.set(item.fcstDate, { tmn: null, tmx: null, temps: [], skies: [], ptys: [], pops: [] });
+    }
+    const dayEntry = dailyMinMax.get(item.fcstDate);
+    if (item.category === "TMN") dayEntry.tmn = Math.round(Number(item.fcstValue));
+    if (item.category === "TMX") dayEntry.tmx = Math.round(Number(item.fcstValue));
+    if (item.category === "TMP") dayEntry.temps.push(Number(item.fcstValue));
+    if (item.category === "SKY") dayEntry.skies.push(item.fcstValue);
+    if (item.category === "PTY") dayEntry.ptys.push(item.fcstValue);
+    if (item.category === "POP") dayEntry.pops.push(Number(item.fcstValue));
+  });
+
+  const sortedSlots = Array.from(slotMap.values()).sort((a, b) =>
+    `${a.fcstDate}${a.fcstTime}`.localeCompare(`${b.fcstDate}${b.fcstTime}`)
+  );
+
+  const nowKey = `${formatDateYYYYMMDD(kstNow)}${String(kstNow.getHours()).padStart(2, "0")}00`;
+  const upcomingSlots = sortedSlots.filter((s) => `${s.fcstDate}${s.fcstTime}` >= nowKey);
+  const nearestSlot = upcomingSlots[0] || sortedSlots[0] || {};
+
+  const todayStr = formatDateYYYYMMDD(kstNow);
+  const todayStats = dailyMinMax.get(todayStr);
+
+  const dailyList = Array.from(dailyMinMax.entries())
+    .sort(([d1], [d2]) => d1.localeCompare(d2))
+    .map(([date, info]) => {
+      const minT = info.tmn !== null ? info.tmn : info.temps.length ? Math.round(Math.min(...info.temps)) : "--";
+      const maxT = info.tmx !== null ? info.tmx : info.temps.length ? Math.round(Math.max(...info.temps)) : "--";
+      const worstPty = info.ptys.find((p) => p && p !== "0") || "0";
+      const midSky = info.skies[Math.floor(info.skies.length / 2)] || "1";
+      const maxPop = info.pops.length ? Math.max(...info.pops) : 0;
+      return {
+        date,
+        label: formatKoreanDateLabel(date, todayStr),
+        minT,
+        maxT,
+        sky: midSky,
+        pty: worstPty,
+        condText: getConditionLabel(midSky, worstPty),
+        pop: String(maxPop),
+      };
+    });
+
+  return {
+    ncstBase,
+    fcstBase,
+    currentHour: kstNow.getHours(),
+    temp: currentMap.T1H ?? nearestSlot.TMP ?? "--",
+    humidity: currentMap.REH ?? nearestSlot.REH ?? "--",
+    windSpeed: currentMap.WSD ?? nearestSlot.WSD ?? "--",
+    windDir: degToWindDir(currentMap.VEC ?? nearestSlot.VEC),
+    rain1h: currentMap.RN1 ?? "0",
+    pty: currentMap.PTY && currentMap.PTY !== "0" ? currentMap.PTY : nearestSlot.PTY || "0",
+    sky: nearestSlot.SKY || "1",
+    pop: nearestSlot.POP ?? "0",
+    todayMin: todayStats?.tmn ?? (todayStats?.temps.length ? Math.round(Math.min(...todayStats.temps)) : "--"),
+    todayMax: todayStats?.tmx ?? (todayStats?.temps.length ? Math.round(Math.max(...todayStats.temps)) : "--"),
+    hourly: upcomingSlots.slice(0, 24),
+    daily: dailyList,
+    todayStr,
+  };
+}
+
+// --- Demo Fallback Data (when offline / CORS blocked) ---
+
+function buildDemoData(city) {
+  const kstNow = getKstNow();
+  const baseTemp = city.nx > 80 ? 9 : city.ny < 50 ? 13 : 6;
+  const todayStr = formatDateYYYYMMDD(kstNow);
+  const hourly = [];
+
+  for (let i = 0; i < 18; i++) {
+    const dt = new Date(kstNow.getTime() + i * 3600000);
+    const h = dt.getHours();
+    const wave = Math.round(Math.sin(((h - 6) / 24) * Math.PI * 2) * 4);
+    hourly.push({
+      fcstDate: formatDateYYYYMMDD(dt),
+      fcstTime: `${String(h).padStart(2, "0")}00`,
+      TMP: String(baseTemp + wave),
+      SKY: i % 5 === 0 ? "3" : "1",
+      PTY: "0",
+      POP: i % 5 === 0 ? "20" : "10",
+    });
+  }
+
+  const daily = Array.from({ length: 10 }, (_, offset) => {
+    const dt = new Date(kstNow.getTime() + offset * 86400000);
+    const date = formatDateYYYYMMDD(dt);
+    const sky = offset % 4 === 2 ? "3" : offset % 7 === 5 ? "4" : "1";
+    const pty = offset % 7 === 5 ? "1" : "0";
+    const minT = baseTemp - 3 + Math.round(Math.sin(offset * 0.7) * 2);
+    const maxT = baseTemp + 5 + Math.round(Math.cos(offset * 0.6) * 2);
+    return {
+      date,
+      label: formatKoreanDateLabel(date, todayStr),
+      minT,
+      maxT,
+      sky,
+      pty,
+      condText: getConditionLabel(sky, pty),
+      pop: pty !== "0" ? "60" : sky === "3" ? "30" : "10",
+    };
+  });
+
+  return {
+    ncstBase: getUltraSrtNcstBase(kstNow),
+    fcstBase: getVilageFcstBase(kstNow),
+    currentHour: kstNow.getHours(),
+    temp: String(baseTemp + 1),
+    humidity: "48",
+    windSpeed: "2.4",
+    windDir: "북서풍",
+    rain1h: "0",
+    pty: "0",
+    sky: "1",
+    pop: "10",
+    todayMin: daily[0].minT,
+    todayMax: daily[0].maxT,
+    hourly,
+    daily,
+    todayStr,
+    midAvailable: true,
+  };
+}
+
+// --- Rendering ---
+
+function renderCityList() {
+  const q = state.searchQuery.trim().toLowerCase();
+  const filtered = CITIES.filter((c) => {
+    const matchRegion =
+      state.selectedRegion === "all" || c.group === state.selectedRegion;
+    const matchQuery =
+      !q ||
+      c.name.toLowerCase().includes(q) ||
+      c.region.toLowerCase().includes(q);
+    return matchRegion && matchQuery;
+  }).sort((a, b) => {
+    const aFav = state.favorites.includes(a.id) ? 0 : 1;
+    const bFav = state.favorites.includes(b.id) ? 0 : 1;
+    return aFav - bFav;
+  });
+
+  el.cityCount.textContent = `${filtered.length}개`;
+  el.cityList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    el.cityList.innerHTML =
+      '<li class="empty-city-state">목록에 일치하는 도시가 없습니다. 아래 버튼으로 지명을 직접 조회해 보세요.</li>';
+  } else {
+    filtered.forEach((city) => {
+      const li = document.createElement("li");
+      li.className = `city-item ${state.selectedCity?.id === city.id ? "active" : ""}`;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(state.selectedCity?.id === city.id));
+
+      const isFav = state.favorites.includes(city.id);
+      li.innerHTML = `
+        <div class="city-item-left">
+          <span class="city-item-name">
+            ${isFav ? '<span class="fav-star">★</span>' : ""}
+            ${city.name}
+          </span>
+          <span class="city-item-region">${city.region}</span>
+        </div>
+        <span class="city-item-grid">${city.nx}, ${city.ny}</span>
+      `;
+      li.addEventListener("click", () => selectCity(city));
+      el.cityList.appendChild(li);
+    });
+  }
+
+  if (q.length >= 2) {
+    el.geocodeQueryLabel.textContent = state.searchQuery.trim();
+    el.btnOnlineGeocode.classList.remove("hidden");
+  } else {
+    el.btnOnlineGeocode.classList.add("hidden");
+  }
+}
+
+function renderWeather(city, data, isDemo = false) {
+  state.isDemo = isDemo;
+  el.modeBadge.textContent = isDemo ? "데모 데이터 (미리보기)" : "실시간 API";
+
+  el.currentRegion.textContent = city.region;
+  el.currentGrid.textContent = `격자 (${city.nx}, ${city.ny})`;
+  el.currentCity.textContent = city.name;
+
+  const baseDateFormatted = `${data.ncstBase.baseDate.slice(0, 4)}.${data.ncstBase.baseDate.slice(4, 6)}.${data.ncstBase.baseDate.slice(6, 8)}`;
+  const baseTimeFormatted = `${data.ncstBase.baseTime.slice(0, 2)}:${data.ncstBase.baseTime.slice(2, 4)}`;
+  el.currentUpdated.textContent = `초단기실황 발표 ${baseDateFormatted} ${baseTimeFormatted} (KST)`;
+
+  const isFav = state.favorites.includes(city.id);
+  el.btnFavorite.classList.toggle("active", isFav);
+
+  el.heroIcon.innerHTML = getWeatherIconSvg(data.sky, data.pty, data.currentHour);
+  el.currentTemp.textContent = Math.round(Number(data.temp)) || data.temp;
+  el.currentCondition.textContent = getConditionLabel(data.sky, data.pty);
+  el.currentMinMax.textContent = `최고 ${data.todayMax}° / 최저 ${data.todayMin}°`;
+  el.currentPop.textContent = `강수확률 ${data.pop}%`;
+
+  el.metricHumidity.textContent = `${data.humidity}%`;
+  el.metricWind.textContent = `${data.windDir ? data.windDir + " " : ""}${data.windSpeed} m/s`;
+  el.metricRain.textContent = data.rain1h === "0" || data.rain1h === "강수없음" ? "0 mm" : `${data.rain1h} mm`;
+  el.metricSky.textContent = SKY_MAP[data.sky] || "맑음";
+
+  applyAtmosphereTheme(data.sky, data.pty, data.currentHour);
+
+  // Hourly list
+  el.hourlyMeta.textContent = `단기예보 ${data.fcstBase.baseDate.slice(4, 6)}/${data.fcstBase.baseDate.slice(6, 8)} ${data.fcstBase.baseTime.slice(0, 2)}:00 발표`;
+  el.hourlyList.innerHTML = data.hourly
+    .map((slot) => {
+      const hourNum = Number(slot.fcstTime.slice(0, 2));
+      const dayLabel = slot.fcstDate === data.todayStr ? "오늘" : formatKoreanDateLabel(slot.fcstDate, data.todayStr);
+      return `
+        <div class="hourly-item">
+          <span class="hourly-day">${dayLabel}</span>
+          <span class="hourly-time">${String(hourNum).padStart(2, "0")}시</span>
+          <div class="hourly-icon">${getWeatherIconSvg(slot.SKY, slot.PTY, hourNum)}</div>
+          <span class="hourly-temp">${slot.TMP ?? "--"}°</span>
+          <span class="hourly-pop">💧 ${slot.POP ?? "0"}%</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  // 10-Day Daily list
+  el.dailyMeta.textContent =
+    data.daily.length > 4
+      ? `총 ${data.daily.length}일 (단기 + 중기예보)`
+      : `총 ${data.daily.length}일 (단기예보)`;
+
+  if (data.midAvailable === false) {
+    el.dailyNote.textContent =
+      `중기예보 조회 오류: ${data.midError || "알 수 없는 오류"} (공공데이터포털 MidFcstInfoService 활용상태를 확인하세요.)`;
+    el.dailyNote.classList.remove("hidden");
+  } else {
+    el.dailyNote.classList.add("hidden");
+  }
+
+  const numericMins = data.daily.map((d) => Number(d.minT)).filter((n) => !Number.isNaN(n));
+  const numericMaxs = data.daily.map((d) => Number(d.maxT)).filter((n) => !Number.isNaN(n));
+  const globalMin = numericMins.length ? Math.min(...numericMins) : 0;
+  const globalMax = numericMaxs.length ? Math.max(...numericMaxs) : 20;
+  const span = Math.max(1, globalMax - globalMin);
+
+  el.dailyList.innerHTML = data.daily
+    .map((day) => {
+      const minVal = Number(day.minT);
+      const maxVal = Number(day.maxT);
+      const leftPct = Number.isNaN(minVal) ? 0 : ((minVal - globalMin) / span) * 100;
+      const widthPct =
+        Number.isNaN(minVal) || Number.isNaN(maxVal)
+          ? 100
+          : Math.max(8, ((maxVal - minVal) / span) * 100);
+      return `
+      <div class="daily-row">
+        <span class="daily-date">${day.label}</span>
+        <div class="daily-icon">${getWeatherIconSvg(day.sky, day.pty, 12)}</div>
+        <span class="daily-cond">${day.condText || getConditionLabel(day.sky, day.pty)}</span>
+        <span class="daily-pop">💧 ${day.pop ?? "0"}%</span>
+        <div class="daily-temp-range">
+          <span class="temp-min">${day.minT}°</span>
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;"></div>
+          </div>
+          <span class="temp-max">${day.maxT}°</span>
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+}
+
+function showBanner(title, message, { isInfo = false, showDemoBtn = false } = {}) {
+  el.statusTitle.textContent = title;
+  el.statusMessage.textContent = message;
+  el.statusBanner.classList.toggle("info", isInfo);
+  el.btnDemoFallback.classList.toggle("hidden", !showDemoBtn);
+  el.statusBanner.classList.remove("hidden");
+}
+
+function hideBanner() {
+  el.statusBanner.classList.add("hidden");
+}
+
+// --- Actions ---
+
+async function selectCity(city) {
+  state.selectedCity = city;
+  if (CITIES.some((c) => c.id === city.id)) {
+    localStorage.setItem(STORAGE_KEYS.LAST_CITY, city.id);
+  }
+  renderCityList();
+  hideBanner();
+  el.loadingIndicator.classList.remove("hidden");
+
+  try {
+    const data = await fetchCityWeather(city);
+    renderWeather(city, data, false);
+  } catch (err) {
+    console.error("KMA API Error:", err);
+    showBanner(
+      "기상청 API 조회 실패",
+      `${err.message} (네트워크/CORS 제한 또는 인증키 상태 문제일 수 있습니다.)`,
+      { isInfo: false, showDemoBtn: true }
+    );
+  } finally {
+    el.loadingIndicator.classList.add("hidden");
+  }
+}
+
+function toggleFavorite() {
+  if (!state.selectedCity) return;
+  const id = state.selectedCity.id;
+  if (state.favorites.includes(id)) {
+    state.favorites = state.favorites.filter((f) => f !== id);
+  } else {
+    state.favorites.push(id);
+  }
+  localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(state.favorites));
+  el.btnFavorite.classList.toggle("active", state.favorites.includes(id));
+  renderCityList();
+}
+
+async function lookupKoreanPlace(query) {
+  const trimmed = query.trim();
+  if (!trimmed) return;
+
+  el.loadingIndicator.classList.remove("hidden");
+  hideBanner();
+
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format", "json");
+    url.searchParams.set("countrycodes", "kr");
+    url.searchParams.set("limit", "1");
+    url.searchParams.set("accept-language", "ko");
+    url.searchParams.set("q", trimmed);
+
+    const res = await fetch(url.toString());
+    if (!res.ok) throw new Error(`지명 검색 오류 (${res.status})`);
+    const results = await res.json();
+    if (!Array.isArray(results) || results.length === 0) {
+      el.loadingIndicator.classList.add("hidden");
+      showBanner("지명 검색 결과 없음", `'${trimmed}'에 해당하는 대한민국 지역을 찾지 못했습니다.`);
+      return;
+    }
+
+    const place = results[0];
+    const lat = Number(place.lat);
+    const lon = Number(place.lon);
+    const { nx, ny } = latLonToGrid(lat, lon);
+    const customCity = {
+      id: `place_${nx}_${ny}`,
+      name: trimmed,
+      region: place.display_name.split(",").slice(0, 2).join(" "),
+      nx,
+      ny,
+    };
+    selectCity(customCity);
+  } catch (err) {
+    el.loadingIndicator.classList.add("hidden");
+    showBanner("지명 검색 실패", `온라인 지명 검색 중 오류가 발생했습니다. (${err.message})`);
+  }
+}
+
+function locateUser() {
+  if (!navigator.geolocation) {
+    showBanner("위치 정보 미지원", "현재 브라우저에서 위치 정보(Geolocation)를 지원하지 않습니다.");
+    return;
+  }
+
+  el.loadingIndicator.classList.remove("hidden");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const { nx, ny } = latLonToGrid(latitude, longitude);
+      const customCity = {
+        id: `geo_${nx}_${ny}`,
+        name: "현재 위치",
+        region: `위도 ${latitude.toFixed(2)}, 경도 ${longitude.toFixed(2)}`,
+        nx,
+        ny,
+      };
+      selectCity(customCity);
+    },
+    (err) => {
+      el.loadingIndicator.classList.add("hidden");
+      showBanner("위치 조회 실패", `위치 권한이 거부되었거나 가져올 수 없습니다. (${err.message})`);
+    },
+    { timeout: 8000 }
+  );
+}
+
+// --- Modal & Events ---
+
+function openSettings() {
+  el.apiKeyInput.value = state.apiKey;
+  el.midApiKeyInput.value = state.midApiKey;
+  el.settingsModal.classList.remove("hidden");
+}
+
+function closeSettings() {
+  el.settingsModal.classList.add("hidden");
+}
+
+function initEvents() {
+  el.citySearch.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderCityList();
+  });
+
+  el.regionFilters.addEventListener("click", (e) => {
+    const btn = e.target.closest(".region-chip");
+    if (!btn) return;
+    state.selectedRegion = btn.dataset.region;
+    el.regionFilters.querySelectorAll(".region-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip === btn);
+    });
+    renderCityList();
+  });
+
+  el.btnOnlineGeocode.addEventListener("click", () => {
+    lookupKoreanPlace(state.searchQuery);
+  });
+
+  el.btnFavorite.addEventListener("click", toggleFavorite);
+  el.btnRefresh.addEventListener("click", () => {
+    if (state.selectedCity) selectCity(state.selectedCity);
+  });
+  el.btnRetry.addEventListener("click", () => {
+    if (state.selectedCity) selectCity(state.selectedCity);
+  });
+  el.btnDemoFallback.addEventListener("click", () => {
+    if (!state.selectedCity) return;
+    hideBanner();
+    renderWeather(state.selectedCity, buildDemoData(state.selectedCity), true);
+    showBanner(
+      "데모 데이터 모드",
+      "현재 화면은 오프라인 미리보기용 가상 데이터입니다. 실제 기상청 데이터를 보려면 '다시 시도'를 눌러주세요.",
+      { isInfo: true, showDemoBtn: false }
+    );
+  });
+
+  el.btnLocate.addEventListener("click", locateUser);
+  el.btnSettings.addEventListener("click", openSettings);
+  el.btnCloseModal.addEventListener("click", closeSettings);
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) closeSettings();
+  });
+
+  el.btnResetKey.addEventListener("click", () => {
+    el.apiKeyInput.value = DEFAULT_API_KEY;
+    el.midApiKeyInput.value = DEFAULT_MID_API_KEY;
+  });
+
+  el.btnSaveKey.addEventListener("click", () => {
+    const val = el.apiKeyInput.value.trim();
+    const midVal = el.midApiKeyInput.value.trim();
+    if (!val || !midVal) return;
+    state.apiKey = val;
+    state.midApiKey = midVal;
+    localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+    localStorage.setItem(STORAGE_KEYS.MID_API_KEY, midVal);
+    closeSettings();
+    if (state.selectedCity) selectCity(state.selectedCity);
+  });
+}
+
+const CITIES = RAW_CITIES.map((city) => {
+  if (typeof city.nx === "number" && typeof city.ny === "number") {
+    return city;
+  }
+  const { nx, ny } = latLonToGrid(city.lat, city.lon);
+  return { ...city, nx, ny };
+});
+
+function init() {
+  initEvents();
+  const lastId = localStorage.getItem(STORAGE_KEYS.LAST_CITY) || "seoul";
+  const initialCity = CITIES.find((c) => c.id === lastId) || CITIES[0];
+  selectCity(initialCity);
+}
+
+init();
+
+  </script>
+</body>
+</html>
